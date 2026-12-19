@@ -1,4 +1,4 @@
-import { FileText, Printer, ArrowRightLeft } from 'lucide-react';
+import { FileText, Printer, ArrowRightLeft, History, BookmarkPlus } from 'lucide-react';
 
 export default function Header({
   docType,
@@ -6,6 +6,9 @@ export default function Header({
   currency,
   setCurrency,
   onConvertToInvoice,
+  onSaveBill,
+  onOpenHistory,
+  historyCount,
   onPrint,
 }) {
   return (
@@ -17,9 +20,9 @@ export default function Header({
           </div>
           <div>
             <h1 className="font-semibold text-slate-900 leading-tight">
-              Invoice & Quotation Studio
+              Invoice &amp; Quotation Studio
             </h1>
-            <p className="text-xs text-slate-500">Live preview & print-ready export</p>
+            <p className="text-xs text-slate-500">Live preview &amp; print-ready export</p>
           </div>
         </div>
 
@@ -51,6 +54,24 @@ export default function Header({
               Convert to Invoice
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={onSaveBill}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 transition"
+          >
+            <BookmarkPlus className="w-4 h-4" />
+            Save Bill
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition"
+          >
+            <History className="w-4 h-4" />
+            History ({historyCount})
+          </button>
 
           <select
             value={currency}

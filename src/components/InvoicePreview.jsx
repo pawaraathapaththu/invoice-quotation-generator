@@ -19,7 +19,9 @@ export default function InvoicePreview({
   const clientName = (data.clientName || '').trim();
   const clientContact = (data.clientContact || '').trim();
   const notes = (data.notes || '').trim();
-  const visibleItems = data.items.filter((item) => (item.name || '').trim().length > 0);
+  const visibleItems = data.items.filter(
+    (item) => (item.name || '').trim().length > 0
+  );
 
   return (
     <section className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm print:shadow-none print:border-none print:p-0">
@@ -44,7 +46,9 @@ export default function InvoicePreview({
               {docType}
             </span>
             {senderName && (
-              <h2 className="text-2xl font-bold text-slate-900 mt-1">{senderName}</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mt-1">
+                {senderName}
+              </h2>
             )}
             {senderContact && (
               <p className="text-sm text-slate-500 mt-1">{senderContact}</p>
@@ -58,7 +62,8 @@ export default function InvoicePreview({
           </p>
           <p className="text-slate-500">Issued: {formatDMY(data.issueDate)}</p>
           <p className="text-slate-500">
-            {docType === 'invoice' ? 'Due Date' : 'Valid Until'}: {formatDMY(data.dueDate)}
+            {docType === 'invoice' ? 'Due Date' : 'Valid Until'}:{' '}
+            {formatDMY(data.dueDate)}
           </p>
         </div>
       </div>

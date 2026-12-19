@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header';
 import InvoiceForm from './components/InvoiceForm';
 import InvoicePreview from './components/InvoicePreview';
+import HistoryDrawer from './components/HistoryDrawer';
 
 const STORAGE_KEY = 'invoice_studio_react_v3';
+const HISTORY_KEY = 'invoice_studio_history_v1';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -55,6 +57,7 @@ export default function App() {
   const [docType, setDocType] = useState('quotation');
   const [currency, setCurrency] = useState('LKR');
   const [printWarning, setPrintWarning] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const [data, setData] = useState(() => {
     const fallback = createInitialData('quotation');
@@ -90,6 +93,15 @@ export default function App() {
     }
   });
 
+  const [history, setHistory] = useState(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(HISTORY_KEY));
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  });
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ docType, currency, data }));
@@ -97,6 +109,14 @@ export default function App() {
       // Ignore storage quota issues
     }
   }, [docType, currency, data]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    } catch {
+      // Ignore storage quota issues
+    }
+  }, [history]);
 
   const changeDocType = (nextType, isConvert = false) => {
     const prevType = docType;
@@ -147,6 +167,60 @@ export default function App() {
     window.print();
   };
 
+  const handleSaveBill = () => {
+    const { logo, ...snapshotData } = data;
+    const entry = {
+      id: crypto.randomUUID(),
+      docType,
+      currency,
+      docNumber: data.docNumber,
+      clientName: data.clientName,
+      issueDate: data.issueDate,
+      total: totals.total,
+      savedAt: new Date().toISOString(),
+      data: snapshotData,
+    };
+    setHistory((prev) => {
+      const withoutSameDoc = prev.filter(
+        (item) => !(item.docType === docType && item.docNumber === data.docNumber)
+      );
+      return [entry, ...withoutSameDoc].slice(0, 50);
+    });
+    setHistoryOpen(true);
+  };
+
+  const handleLoadBill = (bill) => {
+    setDocType(bill.docType === 'invoice' ? 'invoice' : 'quotation');
+    setCurrency(bill.currency === 'USD' ? 'USD' : 'LKR');
+    setData((prev) => ({
+      ...prev,
+      ...bill.data,
+      logo: prev.logo,
+    }));
+    setPrintWarning('');
+    setHistoryOpen(false);
+  };
+
+  const handleDuplicateBill = (bill) => {
+    const nextDoc = (bill.docNumber || '').replace(/(\d+)$/, (n) =>
+      String(Number(n) + 1)
+    );
+    setDocType(bill.docType === 'invoice' ? 'invoice' : 'quotation');
+    setCurrency(bill.currency === 'USD' ? 'USD' : 'LKR');
+    setData((prev) => ({
+      ...prev,
+      ...bill.data,
+      docNumber: nextDoc || bill.docNumber,
+      logo: prev.logo,
+    }));
+    setPrintWarning('');
+    setHistoryOpen(false);
+  };
+
+  const handleDeleteBill = (id) => {
+    setHistory((prev) => prev.filter((item) => item.id !== id));
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 print:bg-white">
       <Header
@@ -155,6 +229,9 @@ export default function App() {
         currency={currency}
         setCurrency={setCurrency}
         onConvertToInvoice={() => changeDocType('invoice', true)}
+        onSaveBill={handleSaveBill}
+        onOpenHistory={() => setHistoryOpen(true)}
+        historyCount={history.length}
         onPrint={handlePrint}
       />
 
@@ -174,6 +251,15 @@ export default function App() {
           printWarning={printWarning}
         />
       </main>
+
+      <HistoryDrawer
+        isOpen={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        bills={history}
+        onLoadBill={handleLoadBill}
+        onDuplicateBill={handleDuplicateBill}
+        onDeleteBill={handleDeleteBill}
+      />
     </div>
   );
 }
