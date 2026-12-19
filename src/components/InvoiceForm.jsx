@@ -1,8 +1,33 @@
 import { Plus, Trash2, Upload, X } from 'lucide-react';
 
-export default function InvoiceForm({ data, setData, docType }) {
+export default function InvoiceForm({
+  docType,
+  data,
+  setData,
+  addDaysISO,
+  clearWarning,
+}) {
   const updateField = (field, value) => {
+    clearWarning?.();
     setData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleIssueDateChange = (nextIssueDate) => {
+    clearWarning?.();
+    setData((prev) => ({
+      ...prev,
+      issueDate: nextIssueDate,
+      dueDate: prev.dueEdited ? prev.dueDate : addDaysISO(nextIssueDate, 14),
+    }));
+  };
+
+  const handleDueDateChange = (nextDueDate) => {
+    clearWarning?.();
+    setData((prev) => ({
+      ...prev,
+      dueDate: nextDueDate,
+      dueEdited: true,
+    }));
   };
 
   const handleLogoUpload = (e) => {
@@ -13,7 +38,7 @@ export default function InvoiceForm({ data, setData, docType }) {
       return;
     }
     const reader = new FileReader();
-    reader.onload = () => updateField('logo', reader.result);
+    reader.onload = () => updateField('logo', String(reader.result || ''));
     reader.readAsDataURL(file);
   };
 
@@ -89,7 +114,6 @@ export default function InvoiceForm({ data, setData, docType }) {
           <label className="block text-xs font-medium text-slate-600 mb-1">Document #</label>
           <input
             type="text"
-            placeholder={docType === 'invoice' ? 'INV-1001' : 'QUO-1001'}
             value={data.docNumber}
             onChange={(e) => updateField('docNumber', e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -100,7 +124,7 @@ export default function InvoiceForm({ data, setData, docType }) {
           <input
             type="date"
             value={data.issueDate}
-            onChange={(e) => updateField('issueDate', e.target.value)}
+            onChange={(e) => handleIssueDateChange(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
@@ -111,7 +135,7 @@ export default function InvoiceForm({ data, setData, docType }) {
           <input
             type="date"
             value={data.dueDate}
-            onChange={(e) => updateField('dueDate', e.target.value)}
+            onChange={(e) => handleDueDateChange(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
@@ -174,53 +198,61 @@ export default function InvoiceForm({ data, setData, docType }) {
         </div>
 
         <div className="grid grid-cols-12 gap-2 text-[11px] font-medium text-slate-500 px-0.5">
-          <span className="col-span-6">Description</span>
+          <span className="col-span-5">Description</span>
           <span className="col-span-2">Qty</span>
-          <span className="col-span-3">Rate</span>
+          <span className="col-span-2">Rate</span>
+          <span className="col-span-2 text-right">Amount</span>
           <span className="col-span-1" />
         </div>
 
         <div className="space-y-2">
-          {data.items.map((item) => (
-            <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
-              <input
-                type="text"
-                placeholder="Description"
-                value={item.name}
-                onChange={(e) => updateItem(item.id, 'name', e.target.value)}
-                className="col-span-6 rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
-              />
-              <input
-                type="number"
-                min="1"
-                placeholder="Qty"
-                value={item.qty}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  const parsed = raw === '' ? 1 : Math.max(1, Number(raw) || 1);
-                  updateItem(item.id, 'qty', parsed);
-                }}
-                className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-sm"
-              />
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="Rate"
-                value={item.rate}
-                onChange={(e) => updateItem(item.id, 'rate', Number(e.target.value))}
-                className="col-span-3 rounded-lg border border-slate-300 px-2 py-2 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => removeItem(item.id)}
-                className="col-span-1 flex justify-center text-slate-400 hover:text-red-600"
-                aria-label="Remove item"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
+          {data.items.map((item) => {
+            const amount =
+              Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.rate) || 0);
+            return (
+              <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+                <input
+                  type="text"
+                  placeholder="Description"
+                  value={item.name}
+                  onChange={(e) => updateItem(item.id, 'name', e.target.value)}
+                  className="col-span-5 rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  placeholder="Qty"
+                  value={item.qty}
+                  onChange={(e) =>
+                    updateItem(item.id, 'qty', Math.max(0, Number(e.target.value) || 0))
+                  }
+                  className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="Rate"
+                  value={item.rate}
+                  onChange={(e) =>
+                    updateItem(item.id, 'rate', Math.max(0, Number(e.target.value) || 0))
+                  }
+                  className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-sm"
+                />
+                <div className="col-span-2 text-right text-xs font-medium text-slate-700 pr-1">
+                  {amount.toFixed(2)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.id)}
+                  className="col-span-1 flex justify-center text-slate-400 hover:text-red-600"
+                  aria-label="Remove item"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -232,7 +264,12 @@ export default function InvoiceForm({ data, setData, docType }) {
             min="0"
             max="100"
             value={data.discountPct}
-            onChange={(e) => updateField('discountPct', Number(e.target.value))}
+            onChange={(e) =>
+              updateField(
+                'discountPct',
+                Math.min(100, Math.max(0, Number(e.target.value) || 0))
+              )
+            }
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
@@ -243,7 +280,12 @@ export default function InvoiceForm({ data, setData, docType }) {
             min="0"
             max="100"
             value={data.taxPct}
-            onChange={(e) => updateField('taxPct', Number(e.target.value))}
+            onChange={(e) =>
+              updateField(
+                'taxPct',
+                Math.min(100, Math.max(0, Number(e.target.value) || 0))
+              )
+            }
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
@@ -258,7 +300,7 @@ export default function InvoiceForm({ data, setData, docType }) {
             setData((prev) => ({
               ...prev,
               notes: e.target.value,
-              notesCustomized: true,
+              notesEdited: true,
             }))
           }
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
