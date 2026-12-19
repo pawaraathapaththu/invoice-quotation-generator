@@ -1,6 +1,6 @@
 import { Plus, Trash2, Upload, X } from 'lucide-react';
 
-export default function InvoiceForm({ data, setData }) {
+export default function InvoiceForm({ data, setData, docType }) {
   const updateField = (field, value) => {
     setData((prev) => ({ ...prev, [field]: value }));
   };
@@ -89,6 +89,7 @@ export default function InvoiceForm({ data, setData }) {
           <label className="block text-xs font-medium text-slate-600 mb-1">Document #</label>
           <input
             type="text"
+            placeholder={docType === 'invoice' ? 'INV-1001' : 'QUO-1001'}
             value={data.docNumber}
             onChange={(e) => updateField('docNumber', e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
@@ -104,7 +105,9 @@ export default function InvoiceForm({ data, setData }) {
           />
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-600 mb-1">Due / Valid Until</label>
+          <label className="block text-xs font-medium text-slate-600 mb-1">
+            {docType === 'invoice' ? 'Due Date' : 'Valid Until'}
+          </label>
           <input
             type="date"
             value={data.dueDate}
@@ -170,6 +173,13 @@ export default function InvoiceForm({ data, setData }) {
           </button>
         </div>
 
+        <div className="grid grid-cols-12 gap-2 text-[11px] font-medium text-slate-500 px-0.5">
+          <span className="col-span-6">Description</span>
+          <span className="col-span-2">Qty</span>
+          <span className="col-span-3">Rate</span>
+          <span className="col-span-1" />
+        </div>
+
         <div className="space-y-2">
           {data.items.map((item) => (
             <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
@@ -185,7 +195,11 @@ export default function InvoiceForm({ data, setData }) {
                 min="1"
                 placeholder="Qty"
                 value={item.qty}
-                onChange={(e) => updateItem(item.id, 'qty', Number(e.target.value))}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  const parsed = raw === '' ? 1 : Math.max(1, Number(raw) || 1);
+                  updateItem(item.id, 'qty', parsed);
+                }}
                 className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-sm"
               />
               <input
@@ -240,7 +254,13 @@ export default function InvoiceForm({ data, setData }) {
         <textarea
           rows="2"
           value={data.notes}
-          onChange={(e) => updateField('notes', e.target.value)}
+          onChange={(e) =>
+            setData((prev) => ({
+              ...prev,
+              notes: e.target.value,
+              notesCustomized: true,
+            }))
+          }
           className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
       </div>

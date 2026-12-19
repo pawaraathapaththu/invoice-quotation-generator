@@ -1,8 +1,29 @@
+import { AlertTriangle } from 'lucide-react';
 import { formatCurrency } from '../utils/formatCurrency';
 
 export default function InvoicePreview({ docType, currency, data, totals }) {
+  const hasSender = Boolean((data.senderName || '').trim());
+  const hasClient = Boolean((data.clientName || '').trim());
+  const visibleItems = data.items.filter((item) => (item.name || '').trim().length > 0);
+
   return (
     <section className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm print:shadow-none print:border-none print:p-0">
+      {(!hasSender || !hasClient) && (
+        <div className="print:hidden mb-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+          <span>
+            Missing required details:{' '}
+            {[
+              !hasSender && 'Your Business Name',
+              !hasClient && 'Client Name',
+            ]
+              .filter(Boolean)
+              .join(' and ')}{' '}
+            will be hidden in PDF/Print until filled.
+          </span>
+        </div>
+      )}
+
       <div className="flex items-start justify-between border-b border-slate-200 pb-6 gap-4">
         <div className="flex items-start gap-4">
           {data.logo && (
@@ -17,14 +38,20 @@ export default function InvoicePreview({ docType, currency, data, totals }) {
               {docType}
             </span>
             <h2 className="text-2xl font-bold text-slate-900 mt-1">
-              {data.senderName || 'Your Business Name'}
+              {hasSender ? (
+                data.senderName
+              ) : (
+                <span className="print:hidden text-slate-400">Your Business Name</span>
+              )}
             </h2>
             <p className="text-sm text-slate-500 mt-1">{data.senderContact}</p>
           </div>
         </div>
 
         <div className="text-right text-sm space-y-1 shrink-0">
-          <p className="font-semibold text-slate-900">{data.docNumber}</p>
+          <p className="font-semibold text-slate-900">
+            {data.docNumber || (docType === 'invoice' ? 'INV-1001' : 'QUO-1001')}
+          </p>
           <p className="text-slate-500">Issued: {data.issueDate || '-'}</p>
           <p className="text-slate-500">
             {docType === 'quotation' ? 'Valid Until' : 'Due'}: {data.dueDate || '-'}
@@ -37,7 +64,11 @@ export default function InvoicePreview({ docType, currency, data, totals }) {
           Bill To
         </p>
         <p className="font-semibold text-slate-900 mt-1">
-          {data.clientName || 'Client Name'}
+          {hasClient ? (
+            data.clientName
+          ) : (
+            <span className="print:hidden text-slate-400">Client Name</span>
+          )}
         </p>
         <p className="text-sm text-slate-500">{data.clientContact}</p>
       </div>
@@ -52,18 +83,30 @@ export default function InvoicePreview({ docType, currency, data, totals }) {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
-          {data.items.map((item) => (
-            <tr key={item.id}>
-              <td className="py-3 text-slate-800">{item.name || 'Untitled item'}</td>
-              <td className="py-3 text-right text-slate-600">{item.qty}</td>
-              <td className="py-3 text-right text-slate-600">
-                {formatCurrency(item.rate, currency)}
-              </td>
-              <td className="py-3 text-right font-medium text-slate-900">
-                {formatCurrency((item.qty || 0) * (item.rate || 0), currency)}
+          {visibleItems.length > 0 ? (
+            visibleItems.map((item) => {
+              const qty = Number(item.qty) > 0 ? Number(item.qty) : 1;
+              const rate = Number(item.rate) || 0;
+              return (
+                <tr key={item.id}>
+                  <td className="py-3 text-slate-800">{item.name}</td>
+                  <td className="py-3 text-right text-slate-600">{qty}</td>
+                  <td className="py-3 text-right text-slate-600">
+                    {formatCurrency(rate, currency)}
+                  </td>
+                  <td className="py-3 text-right font-medium text-slate-900">
+                    {formatCurrency(qty * rate, currency)}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr className="print:hidden">
+              <td colSpan="4" className="py-4 text-center text-slate-400">
+                Add a line item description to display in the preview.
               </td>
             </tr>
-          ))}
+          )}
         </tbody>
       </table>
 
