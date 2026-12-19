@@ -10,6 +10,7 @@ const initialData = {
   docNumber: 'QT-1001',
   issueDate: today,
   dueDate: today,
+  logo: '',
   senderName: '',
   senderContact: '',
   clientName: '',
@@ -26,7 +27,8 @@ export default function App() {
   const [data, setData] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      return saved?.data ? saved.data : initialData;
+      if (!saved?.data) return initialData;
+      return { ...initialData, ...saved.data };
     } catch {
       return initialData;
     }

@@ -1,8 +1,20 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Upload, X } from 'lucide-react';
 
 export default function InvoiceForm({ data, setData }) {
   const updateField = (field, value) => {
     setData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Logo image should be smaller than 2MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => updateField('logo', reader.result);
+    reader.readAsDataURL(file);
   };
 
   const updateItem = (id, field, value) => {
@@ -34,6 +46,44 @@ export default function InvoiceForm({ data, setData }) {
 
   return (
     <section className="print:hidden bg-white rounded-xl border border-slate-200 p-5 space-y-6">
+      <div className="flex items-center gap-4">
+        {data.logo ? (
+          <div className="relative w-16 h-16 rounded-lg border border-slate-200 p-1 bg-white flex items-center justify-center">
+            <img
+              src={data.logo}
+              alt="Company logo"
+              className="max-w-full max-h-full object-contain"
+            />
+            <button
+              type="button"
+              onClick={() => updateField('logo', '')}
+              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-0.5 hover:bg-red-600"
+              aria-label="Remove logo"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          <div className="w-16 h-16 rounded-lg border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center text-xs text-slate-400">
+            Logo
+          </div>
+        )}
+
+        <div>
+          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 cursor-pointer transition">
+            <Upload className="w-4 h-4" />
+            {data.logo ? 'Change Logo' : 'Upload Company Logo'}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              onChange={handleLogoUpload}
+              className="hidden"
+            />
+          </label>
+          <p className="text-xs text-slate-400 mt-1">PNG, JPG, WebP or SVG (max 2MB)</p>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">Document #</label>

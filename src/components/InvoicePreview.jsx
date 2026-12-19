@@ -3,18 +3,27 @@ import { formatCurrency } from '../utils/formatCurrency';
 export default function InvoicePreview({ docType, currency, data, totals }) {
   return (
     <section className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm print:shadow-none print:border-none print:p-0">
-      <div className="flex items-start justify-between border-b border-slate-200 pb-6">
-        <div>
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-slate-500">
-            {docType}
-          </span>
-          <h2 className="text-2xl font-bold text-slate-900 mt-1">
-            {data.senderName || 'Your Business Name'}
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">{data.senderContact}</p>
+      <div className="flex items-start justify-between border-b border-slate-200 pb-6 gap-4">
+        <div className="flex items-start gap-4">
+          {data.logo && (
+            <img
+              src={data.logo}
+              alt="Company logo"
+              className="w-16 h-16 object-contain rounded-lg"
+            />
+          )}
+          <div>
+            <span className="inline-block text-xs font-semibold uppercase tracking-widest text-slate-500">
+              {docType}
+            </span>
+            <h2 className="text-2xl font-bold text-slate-900 mt-1">
+              {data.senderName || 'Your Business Name'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">{data.senderContact}</p>
+          </div>
         </div>
 
-        <div className="text-right text-sm space-y-1">
+        <div className="text-right text-sm space-y-1 shrink-0">
           <p className="font-semibold text-slate-900">{data.docNumber}</p>
           <p className="text-slate-500">Issued: {data.issueDate || '-'}</p>
           <p className="text-slate-500">
