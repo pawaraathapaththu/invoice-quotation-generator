@@ -1,0 +1,199 @@
+import { Plus, Trash2 } from 'lucide-react';
+
+export default function InvoiceForm({ data, setData }) {
+  const updateField = (field, value) => {
+    setData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const updateItem = (id, field, value) => {
+    setData((prev) => ({
+      ...prev,
+      items: prev.items.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      ),
+    }));
+  };
+
+  const addItem = () => {
+    setData((prev) => ({
+      ...prev,
+      items: [
+        ...prev.items,
+        { id: crypto.randomUUID(), name: '', qty: 1, rate: 0 },
+      ],
+    }));
+  };
+
+  const removeItem = (id) => {
+    setData((prev) => ({
+      ...prev,
+      items:
+        prev.items.length > 1 ? prev.items.filter((i) => i.id !== id) : prev.items,
+    }));
+  };
+
+  return (
+    <section className="print:hidden bg-white rounded-xl border border-slate-200 p-5 space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Document #</label>
+          <input
+            type="text"
+            value={data.docNumber}
+            onChange={(e) => updateField('docNumber', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Issue Date</label>
+          <input
+            type="date"
+            value={data.issueDate}
+            onChange={(e) => updateField('issueDate', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Due / Valid Until</label>
+          <input
+            type="date"
+            value={data.dueDate}
+            onChange={(e) => updateField('dueDate', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            From (Your Business)
+          </h2>
+          <input
+            type="text"
+            placeholder="Business / Freelancer Name"
+            value={data.senderName}
+            onChange={(e) => updateField('senderName', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Email or Phone"
+            value={data.senderContact}
+            onChange={(e) => updateField('senderContact', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+
+        <div className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Bill To (Client)
+          </h2>
+          <input
+            type="text"
+            placeholder="Client Name / Company"
+            value={data.clientName}
+            onChange={(e) => updateField('clientName', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            placeholder="Client Email or Address"
+            value={data.clientContact}
+            onChange={(e) => updateField('clientContact', e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Line Items
+          </h2>
+          <button
+            type="button"
+            onClick={addItem}
+            className="inline-flex items-center gap-1 text-xs font-medium text-slate-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Item
+          </button>
+        </div>
+
+        <div className="space-y-2">
+          {data.items.map((item) => (
+            <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+              <input
+                type="text"
+                placeholder="Description"
+                value={item.name}
+                onChange={(e) => updateItem(item.id, 'name', e.target.value)}
+                className="col-span-6 rounded-lg border border-slate-300 px-2.5 py-2 text-sm"
+              />
+              <input
+                type="number"
+                min="1"
+                placeholder="Qty"
+                value={item.qty}
+                onChange={(e) => updateItem(item.id, 'qty', Number(e.target.value))}
+                className="col-span-2 rounded-lg border border-slate-300 px-2 py-2 text-sm"
+              />
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="Rate"
+                value={item.rate}
+                onChange={(e) => updateItem(item.id, 'rate', Number(e.target.value))}
+                className="col-span-3 rounded-lg border border-slate-300 px-2 py-2 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => removeItem(item.id)}
+                className="col-span-1 flex justify-center text-slate-400 hover:text-red-600"
+                aria-label="Remove item"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Discount (%)</label>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={data.discountPct}
+            onChange={(e) => updateField('discountPct', Number(e.target.value))}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-600 mb-1">Tax / VAT (%)</label>
+          <input
+            type="number"
+            min="0"
+            max="100"
+            value={data.taxPct}
+            onChange={(e) => updateField('taxPct', Number(e.target.value))}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-600 mb-1">Notes / Terms</label>
+        <textarea
+          rows="2"
+          value={data.notes}
+          onChange={(e) => updateField('notes', e.target.value)}
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        />
+      </div>
+    </section>
+  );
+}
