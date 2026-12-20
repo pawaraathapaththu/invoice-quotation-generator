@@ -1,4 +1,4 @@
-import { FileText, Printer, ArrowRightLeft, History, BookmarkPlus } from 'lucide-react';
+import { FileText, Printer, ArrowRightLeft, History, BookmarkPlus, RotateCcw } from 'lucide-react';
 
 export default function Header({
   docType,
@@ -7,6 +7,7 @@ export default function Header({
   setCurrency,
   onConvertToInvoice,
   onSaveBill,
+  onNewBill,
   onOpenHistory,
   historyCount,
   onPrint,
@@ -62,6 +63,15 @@ export default function Header({
           >
             <BookmarkPlus className="w-4 h-4" />
             Save Bill
+          </button>
+
+          <button
+            type="button"
+            onClick={onNewBill}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-slate-800 border border-slate-300 hover:bg-slate-50 transition"
+          >
+            <RotateCcw className="w-4 h-4" />
+            New Bill
           </button>
 
           <button
